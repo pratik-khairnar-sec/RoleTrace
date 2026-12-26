@@ -35,7 +35,7 @@ import java.util.Set;
 public class RoleTraceExtension implements BurpExtension {
 
     /** Current semantic version — referenced by startup banner, Telegram pings, and reports. */
-    public static final String VERSION = "3.4.0";
+    public static final String VERSION = "3.4.1";
     /** Total number of invariants registered by default (32 per-actor + 2 global). */
     public static final int TOTAL_INVARIANTS = 34;
     /** Total number of file analyzer rules (built-in regex patterns). */

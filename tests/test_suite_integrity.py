@@ -23,7 +23,7 @@ class SuiteIntegrityTests(unittest.TestCase):
         rm = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("Visibility-PRIVATE", rm)
         self.assertIn("pratikkhairnarsec", rm)
-        self.assertIn("3.4.0", rm)
+        self.assertIn("3.4.1", rm)
         self.assertFalse((ROOT / "lab").exists(), "lab/ must not be shipped in pure extension repo")
         self.assertFalse((ROOT / "docker-compose.yml").exists(), "docker-compose.yml must not be shipped")
         self.assertFalse((ROOT / "docs" / "presentation").exists(), "old HTML presentations must not be shipped")

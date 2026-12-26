@@ -1,6 +1,6 @@
 # Changelog — RoleTrace
 
-## [3.4.0] - 2026-12-26
+## [3.4.1] - 2026-12-26
 ### Added (Enterprise 20-Module Suite & Clean Pure-White UI)
 - Added 20 pure Java 17 enterprise modules in `com.roletrace.enterprise` (`ComplianceMapper`, `SarifExporter`, `CsvExporter`, `JUnitXmlExporter`, `JiraPayloadBuilder`, `DefectDojoPayloadBuilder`, `SlackWebhookFormatter`, `RemediationPlaybook`, `SlaTracker`, `RiskScoringEngine`, `FindingDeduplicator`, `EvidenceRedactor`, `AuditTrailLogger`, `BaselineDiffEngine`, `SuppressionRuleEngine`, `ExecutiveSummaryBuilder`, `RouteNormalizer`, `EndpointCoverageTracker`, `OpenApiGapAnalyzer`, `SecurityReleaseGate`) + `EnterpriseModulesTest` JUnit 5 suite.
 - Replaced dark Darcula extension UI with clean **Pure White (`#FFFFFF`)** `RoleTraceTheme` + dedicated `EnterpriseHubPanel` workspace tab; disabled Burp host dark-theme override (`applyThemeToComponent`).

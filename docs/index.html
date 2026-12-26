@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RoleTrace v3.4.0 — Burp Suite Montoya API Security Extension</title>
+  <title>RoleTrace v3.4.1 — Burp Suite Montoya API Security Extension</title>
   <meta name="description" content="Pure Burp Suite Montoya API extension for authentication, BOLA/IDOR, multi-tenant isolation, session lifecycle, and secret analysis (Java 17/21, MIT).">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080506'/%3E%3Cpath d='M16 4l9 4v7c0 6-4 10.5-9 13-5-2.5-9-7-9-13V8l9-4z' fill='none' stroke='%23d94854' stroke-width='2.5'/%3E%3C/svg%3E">
   <style>
@@ -213,18 +213,18 @@
             across Java 17 and Java 21.
           </p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/pratik-khairnar-sec/RoleTrace/releases/latest">Download v3.4.0 JAR</a>
+            <a class="btn btn-primary" href="https://github.com/pratik-khairnar-sec/RoleTrace/releases/latest">Download v3.4.1 JAR</a>
             <a class="btn" href="https://github.com/pratik-khairnar-sec/RoleTrace">View Source</a>
             <a class="btn" href="#invariants">Browse 34 Invariants</a>
           </div>
         </div>
         <aside class="spec-box" aria-label="Extension specification">
-          <div class="spec-row"><span>Version</span><span>3.4.0 (MIT)</span></div>
+          <div class="spec-row"><span>Version</span><span>3.4.1 (MIT)</span></div>
           <div class="spec-row"><span>API Target</span><span>Montoya API 2026.7</span></div>
           <div class="spec-row"><span>Runtime</span><span>Java 17 / Java 21</span></div>
           <div class="spec-row"><span>Products</span><span>Burp Pro &amp; Community</span></div>
           <div class="spec-row"><span>External Deps</span><span>0 bundled</span></div>
-          <div class="spec-row"><span>Artifact</span><span>RoleTrace-3.4.0.jar</span></div>
+          <div class="spec-row"><span>Artifact</span><span>RoleTrace-3.4.1.jar</span></div>
         </aside>
       </div>
     </header>
@@ -668,7 +668,7 @@
 
   <footer>
     <div class="wrap foot-inner">
-      <span>RoleTrace v3.4.0 &#x2022; Built by <strong>Pratik Sanjay Khairnar</strong> (@pratikkhairnarsec)</span>
+      <span>RoleTrace v3.4.1 &#x2022; Built by <strong>Pratik Sanjay Khairnar</strong> (@pratikkhairnarsec)</span>
       <span>
         <a href="https://github.com/pratik-khairnar-sec/RoleTrace">GitHub</a> &#x2022;
         <a href="https://pratikkhairnarsec.web.app/">Portfolio</a> &#x2022;
@@ -764,20 +764,20 @@ Unauthenticated -> 401 Unauthorized`,
         code: `git clone https://github.com/pratik-khairnar-sec/RoleTrace.git
 cd RoleTrace
 ./gradlew clean test jar
-# Load build/libs/RoleTrace-3.4.0.jar in Burp Suite -> Extensions -> Installed -> Add`
+# Load build/libs/RoleTrace-3.4.1.jar in Burp Suite -> Extensions -> Installed -> Add`
       },
       win: {
         label: "Windows PowerShell (JDK 17 or 21)",
         code: `git clone https://github.com/pratik-khairnar-sec/RoleTrace.git
 cd RoleTrace
 .\gradlew.bat clean test jar
-# Load build\libs\RoleTrace-3.4.0.jar in Burp Suite -> Extensions -> Installed -> Add`
+# Load build\libs\RoleTrace-3.4.1.jar in Burp Suite -> Extensions -> Installed -> Add`
       },
       verify: {
         label: "Release JAR SHA-256 Verification",
-        code: `sha256sum RoleTrace-3.4.0.jar
-# Expected: compare against the GitHub Release asset digest for v3.4.0
-# PowerShell: Get-FileHash RoleTrace-3.4.0.jar -Algorithm SHA256`
+        code: `sha256sum RoleTrace-3.4.1.jar
+# Expected: compare against the GitHub Release asset digest for v3.4.1
+# PowerShell: Get-FileHash RoleTrace-3.4.1.jar -Algorithm SHA256`
       },
       sarif: {
         label: "Companion SARIF 2.1.0 & HTML Exporter",

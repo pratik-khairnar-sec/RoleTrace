@@ -318,12 +318,13 @@ public final class EnterpriseHubPanel {
         if (primary) {
             b.setBackground(RoleTraceTheme.PRIMARY);
             b.setForeground(Color.WHITE);
-            b.setBorder(new CompoundBorder(new LineBorder(RoleTraceTheme.PRIMARY, 1, true), new EmptyBorder(4, 10, 4, 10)));
+            b.putClientProperty(RoleTraceTheme.BORDER_PROP, RoleTraceTheme.PRIMARY);
         } else {
-            b.setBackground(RoleTraceTheme.BG);
+            b.setBackground(RoleTraceTheme.SURFACE);
             b.setForeground(RoleTraceTheme.TEXT);
-            b.setBorder(new CompoundBorder(new LineBorder(RoleTraceTheme.BORDER_STRONG, 1, true), new EmptyBorder(4, 10, 4, 10)));
+            b.putClientProperty(RoleTraceTheme.BORDER_PROP, RoleTraceTheme.BORDER_STRONG);
         }
+        b.setBorder(new EmptyBorder(4, 11, 4, 11));
         b.addActionListener(onClick);
         return b;
     }

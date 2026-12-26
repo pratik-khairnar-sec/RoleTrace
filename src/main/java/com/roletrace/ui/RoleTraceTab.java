@@ -150,7 +150,7 @@ public final class RoleTraceTab {
     private final JTextArea                   chainsArea           = new JTextArea();
     private final JLabel                      statusLabel          = new JLabel("Initialising RoleTrace Platform...");
     private final JLabel                      telegramStatus       = new JLabel("Telegram: Disabled");
-    private final JLabel                      fpStatus             = new JLabel("Strict 0% FP: Active");
+    private final JLabel                      fpStatus             = new JLabel("Strict Mode: Active");
     private       JTabbedPane                 mainTabs;
 
     // Executive Dashboard (Tab 4) Metrics Labels
@@ -239,19 +239,19 @@ public final class RoleTraceTab {
         versionBadge.setFont(FONT_HEADER);
         versionBadge.setForeground(BURP_MUTED);
 
-        JCheckBox zeroFpCheck = new JCheckBox("Strict 0% False Positive", EngineConfig.isStrictZeroFalsePositiveMode());
+        JCheckBox zeroFpCheck = new JCheckBox("Strict Verification", EngineConfig.isStrictZeroFalsePositiveMode());
         zeroFpCheck.setFont(FONT_LABEL);
         zeroFpCheck.setForeground(EngineConfig.isStrictZeroFalsePositiveMode() ? RoleTraceTheme.OK_GREEN : BURP_MUTED);
         zeroFpCheck.setOpaque(false);
         zeroFpCheck.setFocusPainted(false);
-        zeroFpCheck.setToolTipText("Strict Zero False Positive Mode: Only reports confirmed vulnerabilities and suppresses speculative heuristics.");
+        zeroFpCheck.setToolTipText("Strict Verification Mode: suppresses speculative heuristics and reports only evidence-backed findings.");
         zeroFpCheck.addActionListener(e -> {
             boolean strict = zeroFpCheck.isSelected();
             EngineConfig.setStrictZeroFalsePositiveMode(strict);
             zeroFpCheck.setForeground(strict ? RoleTraceTheme.OK_GREEN : BURP_MUTED);
-            fpStatus.setText(strict ? "Strict 0% FP: Active" : "FP Mode: Permissive");
-            fpStatus.setForeground(strict ? RoleTraceTheme.OK_GREEN : BURP_ORANGE);
-            statusLabel.setText(strict ? "Strict Zero False Positive Engine active (100% Confirmed Primitives)" : "Permissive Mode active (including speculative heuristics)");
+            fpStatus.setText(strict ? "Strict Mode: Active" : "FP Mode: Permissive");
+            fpStatus.setForeground(strict ? RoleTraceTheme.OK_GREEN : RoleTraceTheme.SEV_MEDIUM);
+            statusLabel.setText(strict ? "Strict Verification active (evidence-backed findings only)" : "Permissive Mode active (including heuristic checks)");
             rescan();
         });
 
@@ -601,12 +601,11 @@ public final class RoleTraceTab {
     }
 
     private void applyPillStyle(JButton btn, boolean active) {
-        btn.setForeground(active ? BURP_ORANGE : BURP_MUTED);
-        btn.setBackground(active ? BURP_HOVER_BG : BURP_INPUT_BG);
-        btn.setBorder(new CompoundBorder(
-            new LineBorder(active ? BURP_ORANGE : BURP_BORDER, 1),
-            new EmptyBorder(2, 8, 2, 8)
-        ));
+        btn.setForeground(active ? RoleTraceTheme.ACCENT_TEXT : RoleTraceTheme.TEXT_SUB);
+        btn.setBackground(active ? RoleTraceTheme.ACCENT_SOFT : RoleTraceTheme.SURFACE);
+        btn.putClientProperty(RoleTraceTheme.BORDER_PROP, active ? RoleTraceTheme.ACCENT_BORDER : RoleTraceTheme.BORDER);
+        btn.setBorder(new EmptyBorder(3, 9, 3, 9));
+        btn.repaint();
     }
 
     private void updateCategoryPillStyles() {
@@ -1327,7 +1326,7 @@ public final class RoleTraceTab {
         strictPolicyCheck.setFocusPainted(false);
         strictPolicyCheck.addActionListener(e -> {
             EngineConfig.setStrictZeroFalsePositiveMode(strictPolicyCheck.isSelected());
-            fpStatus.setText(strictPolicyCheck.isSelected() ? "Strict 0% FP: Active" : "FP Mode: Permissive");
+            fpStatus.setText(strictPolicyCheck.isSelected() ? "Strict Mode: Active" : "FP Mode: Permissive");
             fpStatus.setForeground(strictPolicyCheck.isSelected() ? RoleTraceTheme.OK_GREEN : BURP_ORANGE);
             statusLabel.setText(strictPolicyCheck.isSelected() ? "Strict Zero False Positive Engine active" : "Permissive mode active");
             rescan();
@@ -1479,8 +1478,8 @@ public final class RoleTraceTab {
         rightStatus.setOpaque(false);
 
         fpStatus.setFont(FONT_HEADER);
-        fpStatus.setForeground(EngineConfig.isStrictZeroFalsePositiveMode() ? RoleTraceTheme.OK_GREEN : BURP_ORANGE);
-        fpStatus.setText(EngineConfig.isStrictZeroFalsePositiveMode() ? "Strict 0% FP: Active" : "FP Mode: Permissive");
+        fpStatus.setForeground(EngineConfig.isStrictZeroFalsePositiveMode() ? RoleTraceTheme.OK_GREEN : RoleTraceTheme.SEV_MEDIUM);
+        fpStatus.setText(EngineConfig.isStrictZeroFalsePositiveMode() ? "Strict Mode: Active" : "FP Mode: Permissive");
 
         telegramStatus.setFont(FONT_LABEL);
         telegramStatus.setForeground(BURP_MUTED);
@@ -2236,26 +2235,11 @@ public final class RoleTraceTab {
         btn.setFont(FONT_LABEL);
         btn.setFocusPainted(false);
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setBorder(new CompoundBorder(
-            new LineBorder(BURP_BORDER, 1),
-            new EmptyBorder(3, 10, 3, 10)
-        ));
-        if (bg == BURP_ORANGE) {
-            btn.setBackground(BURP_ORANGE);
-            btn.setForeground(Color.WHITE);
-        } else {
-            btn.setBackground(bg);
-            btn.setForeground(BURP_TEXT);
-        }
-        btn.addMouseListener(new MouseAdapter() {
-            public void mouseEntered(MouseEvent e) {
-                if (bg == BURP_ORANGE) btn.setBackground(RoleTraceTheme.PRIMARY_HOVER);
-                else btn.setBackground(BURP_HOVER_BG);
-            }
-            public void mouseExited(MouseEvent e) {
-                btn.setBackground(bg);
-            }
-        });
+        boolean isPrimary = (bg == BURP_ORANGE);
+        btn.setBackground(isPrimary ? RoleTraceTheme.PRIMARY : RoleTraceTheme.SURFACE);
+        btn.setForeground(isPrimary ? Color.WHITE : RoleTraceTheme.TEXT);
+        btn.putClientProperty(RoleTraceTheme.BORDER_PROP, isPrimary ? RoleTraceTheme.PRIMARY : RoleTraceTheme.BORDER_STRONG);
+        btn.setBorder(new EmptyBorder(4, 11, 4, 11));
         return btn;
     }
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" width="100%" alt="RoleTrace v3.4.0 — Burp Suite Montoya API Extension" />
+  <img src="assets/banner.svg" width="100%" alt="RoleTrace v3.4.1 — Burp Suite Montoya API Extension" />
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 
 ## Why RoleTrace
 
-| Capability | Generic Scanners | Manual Proxy Diffing | RoleTrace v3.4.0 |
+| Capability | Generic Scanners | Manual Proxy Diffing | RoleTrace v3.4.1 |
 |---|---|---|---|
 | **Cross-actor BOLA / IDOR** | Often unauthenticated or noisy | Tedious across 3 sessions | Automated Victim vs. Attacker vs. Unauth replay |
 | **Soft-200 SPA error filtering** | High false-positive rate | Manual body inspection | Built-in envelope suppression |
@@ -125,7 +125,7 @@
 
 ---
 
-## Enterprise Suite (20 Modules — `v3.4.0`, Pure-White UI)
+## Enterprise Suite (20 Modules — `v3.4.1`, Pure-White UI)
 
 Built inside `com.roletrace.enterprise` (zero external dependencies, pure Java 17 stdlib) and surfaced in the clean **Pure White (`#FFFFFF`)** `Enterprise Hub` tab (`RoleTraceTheme.java`):
 
@@ -155,18 +155,18 @@ Built inside `com.roletrace.enterprise` (zero external dependencies, pure Java 1
 ## Quick Start
 
 ### Option 1 — Prebuilt Release JAR + SHA-256 Verification
-1. Download `RoleTrace-3.4.0.jar` from [GitHub Releases](https://github.com/pratik-khairnar-sec/RoleTrace/releases/latest).
+1. Download `RoleTrace-3.4.1.jar` from [GitHub Releases](https://github.com/pratik-khairnar-sec/RoleTrace/releases/latest).
 2. Verify integrity:
    ```bash
    # Linux / macOS
-   sha256sum RoleTrace-3.4.0.jar
-   # Expected: compare with the sha256 digest shown on the v3.4.0 GitHub Release asset
+   sha256sum RoleTrace-3.4.1.jar
+   # Expected: compare with the sha256 digest shown on the v3.4.1 GitHub Release asset
    ```
    ```powershell
    # Windows PowerShell
-   Get-FileHash RoleTrace-3.4.0.jar -Algorithm SHA256
+   Get-FileHash RoleTrace-3.4.1.jar -Algorithm SHA256
    ```
-3. In Burp Suite (**Pro or Community**), open **Extensions → Installed → Add** → **Extension type: Java** → select `RoleTrace-3.4.0.jar`.
+3. In Burp Suite (**Pro or Community**), open **Extensions → Installed → Add** → **Extension type: Java** → select `RoleTrace-3.4.1.jar`.
 
 ### Option 2 — Build from Source (JDK 17 or 21)
 ```bash
@@ -178,7 +178,7 @@ On Windows PowerShell:
 ```powershell
 .\gradlew.bat clean test jar
 ```
-Artifact path: `build/libs/RoleTrace-3.4.0.jar`
+Artifact path: `build/libs/RoleTrace-3.4.1.jar`
 
 ### Deterministic Multi-Account Attribution
 Optionally tag browser profiles or Repeater tabs via **Proxy → Match and Replace**:
