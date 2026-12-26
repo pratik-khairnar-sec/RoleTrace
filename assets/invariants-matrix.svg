@@ -1,0 +1,75 @@
+<svg width="1000" height="236" viewBox="0 0 1000 236" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RoleTrace 34 Invariants Severity and OWASP Coverage">
+  <defs>
+    <linearGradient id="im-bg" x1="0" y1="0" x2="1000" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#080506"/>
+      <stop offset="100%" stop-color="#140b0d"/>
+    </linearGradient>
+    <clipPath id="sev-clip"><rect x="30" y="92" width="440" height="14" rx="7"/></clipPath>
+  </defs>
+  <rect x="1" y="1" width="998" height="234" rx="12" fill="url(#im-bg)" stroke="#2e181c" stroke-width="1.2"/>
+  <text x="30" y="31" fill="#e06672" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.8">34 REGISTERED INVARIANTS — SEVERITY &amp; OWASP COVERAGE</text>
+  <text x="970" y="31" fill="#9c898c" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.2" text-anchor="end">Extracted from InvariantEngine.java</text>
+  <line x1="30" y1="42" x2="970" y2="42" stroke="#2e181c"/>
+
+  <!-- Left: Severity Breakdown -->
+  <text x="30" y="72" fill="#d8cdd0" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700">Peak Severity Distribution (n = 34)</text>
+  <g clip-path="url(#sev-clip)">
+    <rect x="30" y="92" width="142.4" height="14" fill="#d94854"/>
+    <rect x="172.4" y="92" width="155.3" height="14" fill="#c99a5c"/>
+    <rect x="327.7" y="92" width="103.5" height="14" fill="#8f5d63"/>
+    <rect x="431.2" y="92" width="38.8" height="14" fill="#5b4f52"/>
+  </g>
+  <g transform="translate(30, 132)">
+    <rect width="212" height="36" rx="7" fill="#0d0708" stroke="#2e181c"/>
+    <circle cx="16" cy="18" r="4" fill="#d94854"/>
+    <text x="28" y="22" fill="#f0b6bc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">CRITICAL</text>
+    <text x="198" y="22" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="800" text-anchor="end">11 (32%)</text>
+  </g>
+  <g transform="translate(258, 132)">
+    <rect width="212" height="36" rx="7" fill="#0d0708" stroke="#2e181c"/>
+    <circle cx="16" cy="18" r="4" fill="#c99a5c"/>
+    <text x="28" y="22" fill="#dfc09b" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">HIGH</text>
+    <text x="198" y="22" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="800" text-anchor="end">12 (35%)</text>
+  </g>
+  <g transform="translate(30, 178)">
+    <rect width="212" height="36" rx="7" fill="#0d0708" stroke="#2e181c"/>
+    <circle cx="16" cy="18" r="4" fill="#8f5d63"/>
+    <text x="28" y="22" fill="#d0b6ba" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">MEDIUM</text>
+    <text x="198" y="22" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="800" text-anchor="end">8 (24%)</text>
+  </g>
+  <g transform="translate(258, 178)">
+    <rect width="212" height="36" rx="7" fill="#0d0708" stroke="#2e181c"/>
+    <circle cx="16" cy="18" r="4" fill="#5b4f52"/>
+    <text x="28" y="22" fill="#b8adb0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">LOW</text>
+    <text x="198" y="22" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="800" text-anchor="end">3 (9%)</text>
+  </g>
+
+  <line x1="500" y1="60" x2="500" y2="216" stroke="#2e181c"/>
+
+  <!-- Right: OWASP Mapping Bars -->
+  <text x="530" y="72" fill="#d8cdd0" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700">OWASP Top 10 &amp; API Top 10 Mapping</text>
+
+  <text x="530" y="99" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">A07:2021 Auth</text>
+  <rect x="650" y="90" width="272" height="10" rx="5" fill="#d94854"/>
+  <text x="970" y="99" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">17</text>
+
+  <text x="530" y="121" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">A01:2021 Access</text>
+  <rect x="650" y="112" width="64" height="10" rx="5" fill="#e06672"/>
+  <text x="970" y="121" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">4</text>
+
+  <text x="530" y="143" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">A02:2021 Crypto</text>
+  <rect x="650" y="134" width="48" height="10" rx="5" fill="#c99a5c"/>
+  <text x="970" y="143" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">3</text>
+
+  <text x="530" y="165" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">API1:2023 BOLA</text>
+  <rect x="650" y="156" width="48" height="10" rx="5" fill="#b84a54"/>
+  <text x="970" y="165" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">3</text>
+
+  <text x="530" y="187" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">API5:2023 BFLA</text>
+  <rect x="650" y="178" width="48" height="10" rx="5" fill="#b84a54"/>
+  <text x="970" y="187" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">3</text>
+
+  <text x="530" y="209" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">A05 · API2 · API6</text>
+  <rect x="650" y="200" width="64" height="10" rx="5" fill="#7a5257"/>
+  <text x="970" y="209" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">4</text>
+</svg>

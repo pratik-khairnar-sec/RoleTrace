@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoleTrace v3.4.0 — Burp Suite Montoya API Security Extension</title>
+  <meta name="description" content="Pure Burp Suite Montoya API extension for authentication, BOLA/IDOR, multi-tenant isolation, session lifecycle, and secret analysis (Java 17/21, MIT).">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080506'/%3E%3Cpath d='M16 4l9 4v7c0 6-4 10.5-9 13-5-2.5-9-7-9-13V8l9-4z' fill='none' stroke='%23d94854' stroke-width='2.5'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #070405;
+      --surface: #0e080a;
+      --surface-2: #150c0e;
+      --border: #2e181c;
+      --text: #f4eeee;
+      --muted: #a08f92;
+      --red: #d94854;
+      --red-soft: #e06672;
+      --red-tint: #f0b6bc;
+      --amber: #c99a5c;
+      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse 70% 42% at 82% 0%, rgba(217, 72, 84, 0.08), transparent 65%),
+        radial-gradient(ellipse 55% 32% at 12% 18%, rgba(159, 43, 54, 0.06), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--red-soft); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { width: min(1140px, 100% - 32px); margin: 0 auto; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(7, 4, 5, 0.90);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 62px; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; letter-spacing: 0.08em; font-size: 15px; color: var(--text);
+    }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+    .nav-links { display: flex; gap: 22px; font-size: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    header.hero { padding: 68px 0 42px; }
+    .hero-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 36px; align-items: center; }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.05; letter-spacing: -0.02em; font-weight: 900;
+    }
+    .accent { color: var(--red-soft); }
+    .lead {
+      margin: 0 0 26px; font-size: 1.08rem; color: var(--muted); max-width: 60ch;
+    }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      cursor: pointer; transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn:hover { border-color: var(--red); text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: #9f2b36; color: #faf6f6; border-color: var(--red); font-weight: 700; }
+    .btn-primary:hover { background: #b83240; }
+    .spec-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; font-family: var(--mono); font-size: 12.5px;
+    }
+    .spec-row {
+      display: flex; justify-content: space-between; padding: 8px 0;
+      border-bottom: 1px solid rgba(46, 24, 28, 0.75); gap: 12px;
+    }
+    .spec-row:last-child { border-bottom: 0; }
+    .spec-row span:first-child { color: var(--muted); }
+    .spec-row span:last-child { color: var(--text); font-weight: 600; text-align: right; }
+    .metrics {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+      margin: 18px 0 52px;
+    }
+    .metric {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px 16px;
+    }
+    .metric-val { font-family: var(--mono); font-size: 1.75rem; font-weight: 800; color: var(--red-soft); }
+    .metric-lbl { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    section { padding: 46px 0; border-top: 1px solid rgba(46, 24, 28, 0.6); }
+    h2 { margin: 0 0 8px; font-size: clamp(1.5rem, 2.8vw, 2rem); letter-spacing: -0.015em; }
+    .sec-sub { margin: 0 0 22px; color: var(--muted); max-width: 72ch; }
+    .svg-frame {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; overflow-x: auto; margin-bottom: 18px;
+    }
+    .svg-frame svg { width: 100%; height: auto; display: block; min-width: 720px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab {
+      padding: 8px 14px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: var(--sans);
+    }
+    .tab[aria-selected="true"] {
+      border-color: var(--red); color: var(--red-tint); background: rgba(217, 72, 84, 0.12);
+    }
+    .diff-panel, .code-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    }
+    pre {
+      margin: 0; font-family: var(--mono); font-size: 12.6px; line-height: 1.55;
+      color: #f0e4e6; overflow-x: auto; white-space: pre;
+    }
+    .diff-verdict { margin-top: 12px; font-size: 0.92rem; font-weight: 600; }
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    .search {
+      flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: var(--sans); font-size: 14px;
+    }
+    .search:focus { outline: 2px solid rgba(217, 72, 84, 0.45); border-color: var(--red); }
+    .count-note { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+    .table-wrap {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid rgba(46, 24, 28, 0.75);
+      font-size: 13px;
+    }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-2); }
+    tr:last-child td { border-bottom: 0; }
+    code { font-family: var(--mono); font-size: 12px; color: #f0b6bc; }
+    .sev {
+      display: inline-block; padding: 2px 8px; border-radius: 5px;
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+    }
+    .sev-critical { background: rgba(217, 72, 84, 0.18); color: #f6b3b9; border: 1px solid rgba(217, 72, 84, 0.45); }
+    .sev-high { background: rgba(201, 154, 92, 0.16); color: #e5c69e; border: 1px solid rgba(201, 154, 92, 0.4); }
+    .sev-medium { background: rgba(143, 93, 99, 0.2); color: #dfc6ca; border: 1px solid rgba(143, 93, 99, 0.45); }
+    .sev-low { background: rgba(91, 79, 82, 0.22); color: #c9bfc1; border: 1px solid rgba(91, 79, 82, 0.45); }
+    .chains-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .chain-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+    }
+    .chain-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .chain-num { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .chain-card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .chain-ids { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); word-break: break-word; }
+    .chain-desc { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .copy-btn {
+      padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12px; cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--red); color: var(--red-tint); }
+    .sec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .sec-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+    }
+    .sec-card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--red-soft); }
+    .sec-card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 0 48px; color: var(--muted); font-size: 0.9rem;
+    }
+    .foot-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .chains-grid { grid-template-columns: 1fr; }
+      .sec-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .metrics { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Primary navigation">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>RoleTrace</a>
+      <div class="nav-links">
+        <a href="#pipeline">Pipeline</a>
+        <a href="#idor">IDOR Engine</a>
+        <a href="#invariants">Invariants</a>
+        <a href="#chains">ATO Chains</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/pratik-khairnar-sec/RoleTrace">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top" class="wrap">
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <h1><span class="accent">RoleTrace</span><br>for Burp Suite</h1>
+          <p class="lead">
+            Pure PortSwigger Montoya API extension for deterministic authentication analysis,
+            3-way differential BOLA/IDOR testing, multi-tenant boundary checks, and secret scanning
+            across Java 17 and Java 21.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/pratik-khairnar-sec/RoleTrace/releases/latest">Download v3.4.0 JAR</a>
+            <a class="btn" href="https://github.com/pratik-khairnar-sec/RoleTrace">View Source</a>
+            <a class="btn" href="#invariants">Browse 34 Invariants</a>
+          </div>
+        </div>
+        <aside class="spec-box" aria-label="Extension specification">
+          <div class="spec-row"><span>Version</span><span>3.4.0 (MIT)</span></div>
+          <div class="spec-row"><span>API Target</span><span>Montoya API 2026.7</span></div>
+          <div class="spec-row"><span>Runtime</span><span>Java 17 / Java 21</span></div>
+          <div class="spec-row"><span>Products</span><span>Burp Pro &amp; Community</span></div>
+          <div class="spec-row"><span>External Deps</span><span>0 bundled</span></div>
+          <div class="spec-row"><span>Artifact</span><span>RoleTrace-3.4.0.jar</span></div>
+        </aside>
+      </div>
+    </header>
+
+    <div class="metrics" role="region" aria-label="Verified repository metrics">
+      <div class="metric"><div class="metric-val">34</div><div class="metric-lbl">Registered invariants (32 + 2 global)</div></div>
+      <div class="metric"><div class="metric-val">30+</div><div class="metric-lbl">Secret &amp; client-side logic rules</div></div>
+      <div class="metric"><div class="metric-val">16</div><div class="metric-lbl">Correlated ATO attack chains</div></div>
+      <div class="metric"><div class="metric-val">102</div><div class="metric-lbl">Java files (86 main, 16 JUnit 5)</div></div>
+      <div class="metric"><div class="metric-val">2.1.0</div><div class="metric-lbl">Redacted SARIF export support</div></div>
+    </div>
+
+    <section id="pipeline">
+      <h2>Event-Driven Montoya Pipeline</h2>
+      <p class="sec-sub">Passive traffic interpretation and active verification run asynchronously so proxy forwarding remains responsive.</p>
+      <div class="svg-frame"><svg width="1000" height="340" viewBox="0 0 1000 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RoleTrace Event-Driven Analysis Pipeline">
+  <defs>
+    <linearGradient id="arch-bg" x1="0" y1="0" x2="1000" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#080506"/>
+      <stop offset="100%" stop-color="#140b0d"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d94854"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="338" rx="12" fill="url(#arch-bg)" stroke="#2e181c" stroke-width="1.2"/>
+  <text x="32" y="32" fill="#e06672" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.8">NON-BLOCKING MONTOYA EVENT PIPELINE</text>
+  <line x1="32" y1="44" x2="968" y2="44" stroke="#2e181c"/>
+
+  <rect x="36" y="70" width="248" height="54" rx="8" fill="#10090b" stroke="#5c2f36"/>
+  <text x="160" y="93" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">Burp Suite Traffic</text>
+  <text x="160" y="111" fill="#a08f92" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10.5" text-anchor="middle">Proxy &#x2022; Repeater &#x2022; Scanner &#x2022; Intruder</text>
+
+  <line x1="284" y1="97" x2="366" y2="97" stroke="#d94854" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="372" y="70" width="256" height="54" rx="8" fill="#13090c" stroke="#c84b57" stroke-opacity="0.72"/>
+  <text x="500" y="93" fill="#f0a3aa" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">TrafficInterpreter.java</text>
+  <text x="500" y="111" fill="#a08f92" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10.5" text-anchor="middle">Actor attribution &amp; auth flow classification</text>
+
+  <line x1="628" y1="97" x2="710" y2="97" stroke="#d94854" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="716" y="70" width="248" height="54" rx="8" fill="#10090b" stroke="#6c585c"/>
+  <text x="840" y="93" fill="#e5dadc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">TokenLifecycleTracker.java</text>
+  <text x="840" y="111" fill="#a08f92" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10.5" text-anchor="middle">SHA-256 digests &#x2022; entropy &#x2022; replay &#x2022; JWT</text>
+
+  <line x1="500" y1="124" x2="500" y2="164" stroke="#d94854" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="840" y1="124" x2="840" y2="145" stroke="#47282c" stroke-width="1.3"/>
+  <line x1="840" y1="145" x2="500" y2="145" stroke="#47282c" stroke-width="1.3"/>
+
+  <rect x="36" y="170" width="286" height="58" rx="8" fill="#10090b" stroke="#5c2f36"/>
+  <text x="179" y="194" fill="#e5dadc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">FlowGraphEngine.java</text>
+  <text x="179" y="213" fill="#a08f92" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10.5" text-anchor="middle">Per-actor FSM (Anon &#x2192; MFA &#x2192; Auth &#x2192; Reset)</text>
+
+  <rect x="357" y="170" width="286" height="58" rx="8" fill="#160a0d" stroke="#d94854" stroke-opacity="0.72"/>
+  <text x="500" y="194" fill="#f0a3aa" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">InvariantEngine.java</text>
+  <text x="500" y="213" fill="#a08f92" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10.5" text-anchor="middle">32 per-actor + 2 global = 34 invariants</text>
+
+  <rect x="678" y="170" width="286" height="58" rx="8" fill="#120c09" stroke="#9c7548" stroke-opacity="0.65"/>
+  <text x="821" y="194" fill="#dfc09b" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">FileAnalyzerEngine.java</text>
+  <text x="821" y="213" fill="#a08f92" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10.5" text-anchor="middle">30+ secret, cloud, AI &amp; JS logic rules</text>
+
+  <line x1="322" y1="199" x2="352" y2="199" stroke="#d94854" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="678" y1="199" x2="648" y2="199" stroke="#d94854" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <line x1="500" y1="228" x2="500" y2="256" stroke="#d94854" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="36" y="262" width="286" height="54" rx="8" fill="#13090c" stroke="#9e3f49"/>
+  <text x="179" y="285" fill="#f0b6bc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">AttackPathCorrelator.java</text>
+  <text x="179" y="303" fill="#a08f92" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10.5" text-anchor="middle">16 compound ATO attack chains</text>
+
+  <rect x="357" y="262" width="286" height="54" rx="8" fill="#10090b" stroke="#5c2f36"/>
+  <text x="500" y="285" fill="#e5dadc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">Native FlatLaf Burp UI</text>
+  <text x="500" y="303" fill="#a08f92" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10.5" text-anchor="middle">IDOR Matrix &#x2022; Split Viewer &#x2022; Context Menu</text>
+
+  <rect x="678" y="262" width="286" height="54" rx="8" fill="#120c09" stroke="#9c7548" stroke-opacity="0.55"/>
+  <text x="821" y="285" fill="#dfc09b" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="middle">Export &amp; Alerts</text>
+  <text x="821" y="303" fill="#a08f92" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10.5" text-anchor="middle">SARIF 2.1.0 &#x2022; HTML &#x2022; cURL &#x2022; Telegram (opt.)</text>
+
+  <line x1="357" y1="289" x2="328" y2="289" stroke="#d94854" stroke-width="1.4" marker-start="url(#arr)"/>
+  <line x1="643" y1="289" x2="672" y2="289" stroke="#d94854" stroke-width="1.4" marker-end="url(#arr)"/>
+</svg>
+</div>
+    </section>
+
+    <section id="idor">
+      <h2>3-Way Differential IDOR &amp; Soft-200 Filter</h2>
+      <p class="sec-sub">Every candidate resource replay compares Victim, Attacker, and Unauthenticated baselines to separate public endpoints and SPA error envelopes from real cross-actor leaks.</p>
+      <div class="svg-frame"><svg width="1000" height="214" viewBox="0 0 1000 214" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-Way Differential IDOR and Soft-200 Suppression Flow">
+  <defs>
+    <linearGradient id="di-bg" x1="0" y1="0" x2="1000" y2="214" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#080506"/>
+      <stop offset="100%" stop-color="#140b0d"/>
+    </linearGradient>
+    <marker id="di-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d94854"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="212" rx="12" fill="url(#di-bg)" stroke="#2e181c" stroke-width="1.2"/>
+  <text x="30" y="31" fill="#e06672" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.8">3-WAY DIFFERENTIAL IDOR / BOLA &amp; SOFT-200 DECISION ENGINE</text>
+  <line x1="30" y1="42" x2="970" y2="42" stroke="#2e181c"/>
+
+  <g transform="translate(30, 62)">
+    <rect width="206" height="126" rx="9" fill="#0d0708" stroke="#5c2f36"/>
+    <text x="16" y="26" fill="#d8cdd0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">1. VICTIM BASELINE</text>
+    <text x="16" y="50" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">GET /api/accounts/201</text>
+    <text x="16" y="68" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">Actor: alice (Tenant A)</text>
+    <rect x="16" y="84" width="174" height="26" rx="5" fill="#180b0e" stroke="#6c585c"/>
+    <text x="103" y="101" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">200 OK · owner: alice</text>
+  </g>
+
+  <line x1="236" y1="125" x2="266" y2="125" stroke="#d94854" stroke-width="1.5" marker-end="url(#di-arr)"/>
+
+  <g transform="translate(272, 62)">
+    <rect width="206" height="126" rx="9" fill="#13090c" stroke="#c84b57" stroke-opacity="0.7"/>
+    <text x="16" y="26" fill="#f0a3aa" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">2. ATTACKER REPLAY</text>
+    <text x="16" y="50" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">GET /api/accounts/201</text>
+    <text x="16" y="68" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">Actor: bob (Tenant B)</text>
+    <rect x="16" y="84" width="174" height="26" rx="5" fill="#1c0b0f" stroke="#d94854" stroke-opacity="0.65"/>
+    <text x="103" y="101" fill="#f0b6bc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">200 OK · vs Soft-200</text>
+  </g>
+
+  <line x1="478" y1="125" x2="508" y2="125" stroke="#d94854" stroke-width="1.5" marker-end="url(#di-arr)"/>
+
+  <g transform="translate(514, 62)">
+    <rect width="206" height="126" rx="9" fill="#0d0708" stroke="#6c585c"/>
+    <text x="16" y="26" fill="#d8cdd0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">3. UNAUTH CONTROL</text>
+    <text x="16" y="50" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">GET /api/accounts/201</text>
+    <text x="16" y="68" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">Cookies / Auth stripped</text>
+    <rect x="16" y="84" width="174" height="26" rx="5" fill="#140c0a" stroke="#9c7548" stroke-opacity="0.6"/>
+    <text x="103" y="101" fill="#dfc09b" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">401 = Private · 200 = Open</text>
+  </g>
+
+  <line x1="720" y1="125" x2="750" y2="125" stroke="#d94854" stroke-width="1.5" marker-end="url(#di-arr)"/>
+
+  <g transform="translate(756, 62)">
+    <rect width="214" height="58" rx="8" fill="#1b0a0e" stroke="#d94854" stroke-opacity="0.8"/>
+    <text x="14" y="23" fill="#f0b6bc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="800">CONFIRMED BOLA / IDOR</text>
+    <text x="14" y="42" fill="#a89699" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10">Same body · different actor · private</text>
+  </g>
+  <g transform="translate(756, 130)">
+    <rect width="214" height="58" rx="8" fill="#0d0a0b" stroke="#5b4f52"/>
+    <text x="14" y="23" fill="#d8cdd0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="800">SUPPRESSED (NO NOISE)</text>
+    <text x="14" y="42" fill="#a89699" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10">Soft-200 error or public unauth 200</text>
+  </g>
+</svg>
+</div>
+      <div class="tabs" role="tablist" aria-label="Differential IDOR scenarios">
+        <button class="tab" role="tab" aria-selected="true" data-diff="bola">Confirmed Cross-Actor BOLA</button>
+        <button class="tab" role="tab" aria-selected="false" data-diff="unauth">Unauthenticated Access</button>
+        <button class="tab" role="tab" aria-selected="false" data-diff="soft200">Soft-200 Error Suppressed</button>
+      </div>
+      <div class="diff-panel">
+        <pre id="diff-code"></pre>
+        <p id="diff-verdict" class="diff-verdict"></p>
+      </div>
+    </section>
+
+    <section id="invariants">
+      <h2>34 Registered Security Invariants</h2>
+      <p class="sec-sub">Extracted directly from <code>InvariantEngine.java</code>. Filter by invariant ID, CWE, OWASP tag, Java class, or peak severity.</p>
+      <div class="svg-frame"><svg width="1000" height="236" viewBox="0 0 1000 236" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RoleTrace 34 Invariants Severity and OWASP Coverage">
+  <defs>
+    <linearGradient id="im-bg" x1="0" y1="0" x2="1000" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#080506"/>
+      <stop offset="100%" stop-color="#140b0d"/>
+    </linearGradient>
+    <clipPath id="sev-clip"><rect x="30" y="92" width="440" height="14" rx="7"/></clipPath>
+  </defs>
+  <rect x="1" y="1" width="998" height="234" rx="12" fill="url(#im-bg)" stroke="#2e181c" stroke-width="1.2"/>
+  <text x="30" y="31" fill="#e06672" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.8">34 REGISTERED INVARIANTS — SEVERITY &amp; OWASP COVERAGE</text>
+  <text x="970" y="31" fill="#9c898c" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.2" text-anchor="end">Extracted from InvariantEngine.java</text>
+  <line x1="30" y1="42" x2="970" y2="42" stroke="#2e181c"/>
+
+  <!-- Left: Severity Breakdown -->
+  <text x="30" y="72" fill="#d8cdd0" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700">Peak Severity Distribution (n = 34)</text>
+  <g clip-path="url(#sev-clip)">
+    <rect x="30" y="92" width="142.4" height="14" fill="#d94854"/>
+    <rect x="172.4" y="92" width="155.3" height="14" fill="#c99a5c"/>
+    <rect x="327.7" y="92" width="103.5" height="14" fill="#8f5d63"/>
+    <rect x="431.2" y="92" width="38.8" height="14" fill="#5b4f52"/>
+  </g>
+  <g transform="translate(30, 132)">
+    <rect width="212" height="36" rx="7" fill="#0d0708" stroke="#2e181c"/>
+    <circle cx="16" cy="18" r="4" fill="#d94854"/>
+    <text x="28" y="22" fill="#f0b6bc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">CRITICAL</text>
+    <text x="198" y="22" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="800" text-anchor="end">11 (32%)</text>
+  </g>
+  <g transform="translate(258, 132)">
+    <rect width="212" height="36" rx="7" fill="#0d0708" stroke="#2e181c"/>
+    <circle cx="16" cy="18" r="4" fill="#c99a5c"/>
+    <text x="28" y="22" fill="#dfc09b" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">HIGH</text>
+    <text x="198" y="22" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="800" text-anchor="end">12 (35%)</text>
+  </g>
+  <g transform="translate(30, 178)">
+    <rect width="212" height="36" rx="7" fill="#0d0708" stroke="#2e181c"/>
+    <circle cx="16" cy="18" r="4" fill="#8f5d63"/>
+    <text x="28" y="22" fill="#d0b6ba" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">MEDIUM</text>
+    <text x="198" y="22" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="800" text-anchor="end">8 (24%)</text>
+  </g>
+  <g transform="translate(258, 178)">
+    <rect width="212" height="36" rx="7" fill="#0d0708" stroke="#2e181c"/>
+    <circle cx="16" cy="18" r="4" fill="#5b4f52"/>
+    <text x="28" y="22" fill="#b8adb0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">LOW</text>
+    <text x="198" y="22" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="800" text-anchor="end">3 (9%)</text>
+  </g>
+
+  <line x1="500" y1="60" x2="500" y2="216" stroke="#2e181c"/>
+
+  <!-- Right: OWASP Mapping Bars -->
+  <text x="530" y="72" fill="#d8cdd0" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700">OWASP Top 10 &amp; API Top 10 Mapping</text>
+
+  <text x="530" y="99" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">A07:2021 Auth</text>
+  <rect x="650" y="90" width="272" height="10" rx="5" fill="#d94854"/>
+  <text x="970" y="99" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">17</text>
+
+  <text x="530" y="121" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">A01:2021 Access</text>
+  <rect x="650" y="112" width="64" height="10" rx="5" fill="#e06672"/>
+  <text x="970" y="121" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">4</text>
+
+  <text x="530" y="143" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">A02:2021 Crypto</text>
+  <rect x="650" y="134" width="48" height="10" rx="5" fill="#c99a5c"/>
+  <text x="970" y="143" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">3</text>
+
+  <text x="530" y="165" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">API1:2023 BOLA</text>
+  <rect x="650" y="156" width="48" height="10" rx="5" fill="#b84a54"/>
+  <text x="970" y="165" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">3</text>
+
+  <text x="530" y="187" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">API5:2023 BFLA</text>
+  <rect x="650" y="178" width="48" height="10" rx="5" fill="#b84a54"/>
+  <text x="970" y="187" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">3</text>
+
+  <text x="530" y="209" fill="#a89699" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">A05 · API2 · API6</text>
+  <rect x="650" y="200" width="64" height="10" rx="5" fill="#7a5257"/>
+  <text x="970" y="209" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="end">4</text>
+</svg>
+</div>
+      <div class="controls">
+        <input id="inv-search" class="search" type="search" placeholder="Search ID, CWE, OWASP, or class name..." aria-label="Filter invariants">
+        <button class="tab" data-sev="ALL" aria-selected="true">All</button>
+        <button class="tab" data-sev="CRITICAL" aria-selected="false">Critical</button>
+        <button class="tab" data-sev="HIGH" aria-selected="false">High</button>
+        <button class="tab" data-sev="MEDIUM" aria-selected="false">Medium</button>
+        <button class="tab" data-sev="LOW" aria-selected="false">Low</button>
+      </div>
+      <div id="inv-count" class="count-note"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Invariant ID</th><th>Severity</th><th>CWE</th><th>OWASP</th><th>Implementation</th></tr>
+          </thead>
+          <tbody id="inv-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="chains">
+      <h2>16 Correlated ATO Attack Chains</h2>
+      <p class="sec-sub">Defined in <code>AttackPathCorrelator.java</code> to link discrete findings per actor into actionable escalation narratives.</p>
+      <div class="chains-grid"><article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 01</span>
+        <span class="sev sev-critical">CRITICAL</span>
+      </div>
+      <h3>Session Fixation + Persistent Session</h3>
+      <p class="chain-ids"><code>ROLETRACE-SESSION-FIXATION</code> &#x2192; <code>ROLETRACE-SESSION-NOT-KILLED-ON-PW-CHANGE</code></p>
+      <p class="chain-desc">Fixated pre-login session survives both login and password change.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 02</span>
+        <span class="sev sev-high">HIGH</span>
+      </div>
+      <h3>Token in URL + Reusable Reset Token</h3>
+      <p class="chain-ids"><code>ROLETRACE-TOKEN-IN-URL</code> &#x2192; <code>ROLETRACE-RESET-TOKEN-REUSABLE</code></p>
+      <p class="chain-desc">Logged/Referer-leaked reset token grants repeatable password reset control.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 03</span>
+        <span class="sev sev-high">HIGH</span>
+      </div>
+      <h3>Missing Rate Limit + OTP Replay</h3>
+      <p class="chain-ids"><code>ROLETRACE-POSSIBLE-MISSING-RATE-LIMIT</code> &#x2192; <code>ROLETRACE-OTP-REPLAY</code></p>
+      <p class="chain-desc">Unlimited guessing paired with replay acceptance bypasses 2FA.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 04</span>
+        <span class="sev sev-critical">CRITICAL</span>
+      </div>
+      <h3>IDOR Surface + Unauthenticated Access</h3>
+      <p class="chain-ids"><code>ROLETRACE-IDOR-CANDIDATE</code> &#x2192; <code>ROLETRACE-UNAUTH-RESOURCE-ACCESS</code></p>
+      <p class="chain-desc">Sequential IDs without auth middleware enable anonymous mass enumeration.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 05</span>
+        <span class="sev sev-high">HIGH</span>
+      </div>
+      <h3>Weak Reset Token + Not Invalidated</h3>
+      <p class="chain-ids"><code>ROLETRACE-WEAK-RESET-TOKEN</code> &#x2192; <code>ROLETRACE-RESET-TOKEN-NOT-INVALIDATED-ON-NEW-REQUEST</code></p>
+      <p class="chain-desc">Short reset tokens stay active across requests, widening brute-force window.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 06</span>
+        <span class="sev sev-critical">CRITICAL</span>
+      </div>
+      <h3>OTP Brute-Force Window + Weak Length</h3>
+      <p class="chain-ids"><code>ROLETRACE-OTP-BRUTE-FORCE-WINDOW</code> &#x2192; <code>ROLETRACE-WEAK-OTP-LENGTH</code></p>
+      <p class="chain-desc">4-digit OTP accepted without lockout eliminates 2FA protection.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 07</span>
+        <span class="sev sev-critical">CRITICAL</span>
+      </div>
+      <h3>JWT Algorithm Confusion + BFLA</h3>
+      <p class="chain-ids"><code>ROLETRACE-JWT-ALGORITHM-CONFUSION-SURFACE</code> &#x2192; <code>ROLETRACE-BFLA</code></p>
+      <p class="chain-desc">Weak JWT verification combined with missing role checks exposes admin routes.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 08</span>
+        <span class="sev sev-critical">CRITICAL</span>
+      </div>
+      <h3>Cross-Actor IDOR + Unrevoked Logout</h3>
+      <p class="chain-ids"><code>ROLETRACE-CROSS-ACTOR-IDOR</code> &#x2192; <code>ROLETRACE-LOGOUT-DOES-NOT-INVALIDATE-SESSION</code></p>
+      <p class="chain-desc">Confirmed IDOR stays reachable after logout due to persistent sessions.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 09</span>
+        <span class="sev sev-critical">CRITICAL</span>
+      </div>
+      <h3>Enumeration + Weak Reset + Reuse</h3>
+      <p class="chain-ids"><code>ROLETRACE-ACCOUNT-ENUMERATION</code> &#x2192; <code>ROLETRACE-WEAK-RESET-TOKEN + RESET-TOKEN-REUSABLE</code></p>
+      <p class="chain-desc">3-step kill chain from valid account discovery to repeatable takeover.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 10</span>
+        <span class="sev sev-critical">CRITICAL</span>
+      </div>
+      <h3>IDOR Enumeration + Admin BFLA</h3>
+      <p class="chain-ids"><code>ROLETRACE-IDOR-CANDIDATE</code> &#x2192; <code>ROLETRACE-BFLA</code></p>
+      <p class="chain-desc">Predictable object IDs paired with unrestricted administrative endpoints.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 11</span>
+        <span class="sev sev-high">HIGH</span>
+      </div>
+      <h3>OTP Replay + Weak OTP Length</h3>
+      <p class="chain-ids"><code>ROLETRACE-OTP-REPLAY</code> &#x2192; <code>ROLETRACE-WEAK-OTP-LENGTH</code></p>
+      <p class="chain-desc">Short OTP space combined with reusable verified codes neutralizes 2FA.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 12</span>
+        <span class="sev sev-high">HIGH</span>
+      </div>
+      <h3>CORS Credential Leak + Cookie Flags</h3>
+      <p class="chain-ids"><code>ROLETRACE-CORS-CREDENTIAL-LEAK</code> &#x2192; <code>ROLETRACE-INSECURE-COOKIE-FLAGS</code></p>
+      <p class="chain-desc">Reflected Origin with ACAC:true and weak cookie flags enables cross-site theft.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 13</span>
+        <span class="sev sev-critical">CRITICAL</span>
+      </div>
+      <h3>Mass Assignment + BFLA</h3>
+      <p class="chain-ids"><code>ROLETRACE-MASS-ASSIGNMENT</code> &#x2192; <code>ROLETRACE-BFLA</code></p>
+      <p class="chain-desc">Client-supplied role fields escalate directly into privileged endpoints.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 14</span>
+        <span class="sev sev-high">HIGH</span>
+      </div>
+      <h3>GraphQL Introspection + IDOR Surface</h3>
+      <p class="chain-ids"><code>ROLETRACE-GRAPHQL-INTROSPECTION</code> &#x2192; <code>ROLETRACE-IDOR-CANDIDATE</code></p>
+      <p class="chain-desc">Exposed schema types plus predictable IDs enable scripted entity dumping.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 15</span>
+        <span class="sev sev-critical">CRITICAL</span>
+      </div>
+      <h3>Path Normalization Bypass + BFLA</h3>
+      <p class="chain-ids"><code>ROLETRACE-PATH-NORMALIZATION-BYPASS</code> &#x2192; <code>ROLETRACE-BFLA</code></p>
+      <p class="chain-desc">Proxy/backend path desync (..;/, rewrite headers) bypasses gateway rules.</p>
+    </article>
+<article class="chain-card">
+      <div class="chain-top">
+        <span class="chain-num">Chain 16</span>
+        <span class="sev sev-critical">CRITICAL</span>
+      </div>
+      <h3>Multi-Tenant Bypass + Cross-Actor IDOR</h3>
+      <p class="chain-ids"><code>ROLETRACE-MULTI-TENANT-ISOLATION-BYPASS</code> &#x2192; <code>ROLETRACE-CROSS-ACTOR-IDOR</code></p>
+      <p class="chain-desc">Tampered X-Tenant-Id/X-Org-Id headers cross organization data boundaries.</p>
+    </article></div>
+    </section>
+
+    <section id="install">
+      <h2>Build, Verify SHA-256 &amp; SARIF CLI</h2>
+      <p class="sec-sub">Verify the prebuilt release JAR checksum, compile locally with Gradle (JDK 17 or 21), or export redacted SARIF 2.1.0 reports.</p>
+      <div class="tabs" role="tablist" aria-label="Installation commands">
+        <button class="tab" role="tab" aria-selected="true" data-cmd="unix">Linux / macOS</button>
+        <button class="tab" role="tab" aria-selected="false" data-cmd="win">Windows PowerShell</button>
+        <button class="tab" role="tab" aria-selected="false" data-cmd="verify">Verify SHA-256</button>
+        <button class="tab" role="tab" aria-selected="false" data-cmd="sarif">SARIF 2.1.0 CLI</button>
+      </div>
+      <div class="code-panel">
+        <div class="code-head">
+          <span id="cmd-label" style="color:var(--muted);font-family:var(--mono);font-size:12px;">Linux / macOS</span>
+          <button id="copy-btn" class="copy-btn" type="button">Copy commands</button>
+        </div>
+        <pre id="cmd-code"></pre>
+      </div>
+    </section>
+
+    <section id="security">
+      <h2>Security &amp; Privacy Design</h2>
+      <div class="sec-grid">
+        <div class="sec-card">
+          <h3>SHA-256 Token Hashing</h3>
+          <p><code>TokenLifecycleTracker</code> stores session and reset tokens strictly as SHA-256 fingerprints rather than plaintext values.</p>
+        </div>
+        <div class="sec-card">
+          <h3>Zero Hardcoded Secrets</h3>
+          <p>Optional Telegram notifications ship disabled and empty by default; alerts fire only when the operator supplies credentials.</p>
+        </div>
+        <div class="sec-card">
+          <h3>Authorized Scope Only</h3>
+          <p>Built exclusively for authorized penetration testing, scoped bug bounty assessments, and local defensive verification.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>RoleTrace v3.4.0 &#x2022; Built by <strong>Pratik Sanjay Khairnar</strong> (@pratikkhairnarsec)</span>
+      <span>
+        <a href="https://github.com/pratik-khairnar-sec/RoleTrace">GitHub</a> &#x2022;
+        <a href="https://pratikkhairnarsec.web.app/">Portfolio</a> &#x2022;
+        <a href="https://github.com/pratik-khairnar-sec/RoleTrace/blob/main/SECURITY.md">Security Policy</a> &#x2022;
+        <a href="https://github.com/pratik-khairnar-sec/RoleTrace/blob/main/LICENSE">MIT License</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    const INVARIANTS = [{"cls": "OtpReplayInvariant", "id": "ROLETRACE-OTP-REPLAY", "sev": "HIGH", "cwe": "CWE-294", "owasp": "A07:2021"}, {"cls": "SessionInvalidationOnPasswordChangeInvariant", "id": "ROLETRACE-SESSION-NOT-KILLED-ON-PW-CHANGE", "sev": "HIGH", "cwe": "CWE-613", "owasp": "A07:2021"}, {"cls": "ResetTokenSingleUseInvariant", "id": "ROLETRACE-RESET-TOKEN-REUSABLE", "sev": "HIGH", "cwe": "CWE-640", "owasp": "A07:2021"}, {"cls": "SessionFixationInvariant", "id": "ROLETRACE-SESSION-FIXATION", "sev": "MEDIUM", "cwe": "CWE-384", "owasp": "A07:2021"}, {"cls": "SensitiveTokenInUrlInvariant", "id": "ROLETRACE-TOKEN-IN-URL", "sev": "MEDIUM", "cwe": "CWE-598", "owasp": "A07:2021"}, {"cls": "MissingRateLimitHeuristicInvariant", "id": "ROLETRACE-POSSIBLE-MISSING-RATE-LIMIT", "sev": "MEDIUM", "cwe": "CWE-307", "owasp": "A07:2021"}, {"cls": "TokenEntropyInvariant", "id": "ROLETRACE-LOW-ENTROPY-TOKEN", "sev": "HIGH", "cwe": "CWE-330", "owasp": "A02:2021"}, {"cls": "JwtStructuralInvariant", "id": "ROLETRACE-JWT-STRUCTURAL-WEAKNESS", "sev": "CRITICAL", "cwe": "CWE-347", "owasp": "A02:2021"}, {"cls": "OldPasswordNotVerifiedInvariant", "id": "ROLETRACE-PW-CHANGE-NO-OLD-PASSWORD", "sev": "HIGH", "cwe": "CWE-620", "owasp": "A07:2021"}, {"cls": "OtpVerificationBypassInvariant", "id": "ROLETRACE-OTP-CLIENT-TRUST-BYPASS", "sev": "CRITICAL", "cwe": "CWE-602", "owasp": "A07:2021"}, {"cls": "CsrfMissingOnStateChangeInvariant", "id": "ROLETRACE-CSRF-MISSING-ON-AUTH-ENDPOINT", "sev": "MEDIUM", "cwe": "CWE-352", "owasp": "A01:2021"}, {"cls": "InsecureCookieFlagsInvariant", "id": "ROLETRACE-INSECURE-COOKIE-FLAGS", "sev": "HIGH", "cwe": "CWE-614", "owasp": "A05:2021"}, {"cls": "CorsMisconfigurationInvariant", "id": "ROLETRACE-CORS-CREDENTIAL-LEAK", "sev": "CRITICAL", "cwe": "CWE-942", "owasp": "A05:2021"}, {"cls": "HostHeaderResetSurfaceInvariant", "id": "ROLETRACE-HOST-HEADER-RESET-SURFACE", "sev": "HIGH", "cwe": "CWE-350", "owasp": "A01:2021"}, {"cls": "WeakOtpLengthInvariant", "id": "ROLETRACE-WEAK-OTP-LENGTH", "sev": "MEDIUM", "cwe": "CWE-330", "owasp": "A07:2021"}, {"cls": "RefreshTokenNotRotatedInvariant", "id": "ROLETRACE-REFRESH-TOKEN-NOT-ROTATED", "sev": "MEDIUM", "cwe": "CWE-613", "owasp": "A07:2021"}, {"cls": "JwtAlgorithmConfusionSurfaceInvariant", "id": "ROLETRACE-JWT-ALGORITHM-CONFUSION-SURFACE", "sev": "LOW", "cwe": "CWE-347", "owasp": "A02:2021"}, {"cls": "JwtSensitiveClaimExposureInvariant", "id": "ROLETRACE-JWT-SENSITIVE-CLAIM-EXPOSURE", "sev": "LOW", "cwe": "CWE-565", "owasp": "A01:2021"}, {"cls": "ResetTokenNotInvalidatedOnNewRequestInvariant", "id": "ROLETRACE-RESET-TOKEN-NOT-INVALIDATED-ON-NEW-REQUEST", "sev": "MEDIUM", "cwe": "CWE-640", "owasp": "A07:2021"}, {"cls": "LogoutDoesNotInvalidateSessionInvariant", "id": "ROLETRACE-LOGOUT-DOES-NOT-INVALIDATE-SESSION", "sev": "HIGH", "cwe": "CWE-613", "owasp": "A07:2021"}, {"cls": "IdorCandidateInvariant", "id": "ROLETRACE-IDOR-CANDIDATE", "sev": "LOW", "cwe": "CWE-639", "owasp": "API1:2023"}, {"cls": "UnauthenticatedResourceAccessInvariant", "id": "ROLETRACE-UNAUTH-RESOURCE-ACCESS", "sev": "CRITICAL", "cwe": "CWE-306", "owasp": "API2:2023"}, {"cls": "BrokenFunctionLevelAuthInvariant", "id": "ROLETRACE-BFLA", "sev": "CRITICAL", "cwe": "CWE-285", "owasp": "API5:2023"}, {"cls": "WeakPasswordResetTokenInvariant", "id": "ROLETRACE-WEAK-RESET-TOKEN", "sev": "HIGH", "cwe": "CWE-640", "owasp": "A07:2021"}, {"cls": "PreAuthResetTokenLeakInvariant", "id": "ROLETRACE-PREAUTH-ATO-TOKEN-LEAK", "sev": "CRITICAL", "cwe": "CWE-640", "owasp": "A07:2021"}, {"cls": "OAuthMisconfigurationInvariant", "id": "ROLETRACE-OAUTH-MISCONFIGURATION", "sev": "HIGH", "cwe": "CWE-352", "owasp": "A07:2021"}, {"cls": "OtpBruteForceWindowInvariant", "id": "ROLETRACE-OTP-BRUTE-FORCE-WINDOW", "sev": "CRITICAL", "cwe": "CWE-307", "owasp": "A07:2021"}, {"cls": "MassAssignmentInvariant", "id": "ROLETRACE-MASS-ASSIGNMENT", "sev": "CRITICAL", "cwe": "CWE-915", "owasp": "API6:2023"}, {"cls": "GraphQLIntrospectionInvariant", "id": "ROLETRACE-GRAPHQL-INTROSPECTION", "sev": "HIGH", "cwe": "CWE-200", "owasp": "API5:2023"}, {"cls": "HttpVerbTamperingInvariant", "id": "ROLETRACE-VERB-TAMPERING", "sev": "HIGH", "cwe": "CWE-650", "owasp": "API5:2023"}, {"cls": "PathNormalizationAuthBypassInvariant", "id": "ROLETRACE-PATH-NORMALIZATION-BYPASS", "sev": "CRITICAL", "cwe": "CWE-863", "owasp": "A01:2021"}, {"cls": "MultiTenantIsolationBypassInvariant", "id": "ROLETRACE-MULTI-TENANT-ISOLATION-BYPASS", "sev": "CRITICAL", "cwe": "CWE-639", "owasp": "API1:2023"}, {"cls": "AccountEnumerationInvariant", "id": "ROLETRACE-ACCOUNT-ENUMERATION", "sev": "MEDIUM", "cwe": "CWE-203", "owasp": "A07:2021"}, {"cls": "CrossActorIdorInvariant", "id": "ROLETRACE-CROSS-ACTOR-IDOR", "sev": "CRITICAL", "cwe": "CWE-639", "owasp": "API1:2023"}];
+    let activeSev = "ALL";
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    function renderInvariants() {
+      const q = document.getElementById("inv-search").value.trim().toLowerCase();
+      const filtered = INVARIANTS.filter(item => {
+        if (activeSev !== "ALL" && item.sev !== activeSev) return false;
+        if (!q) return true;
+        return [item.id, item.sev, item.cwe, item.owasp, item.cls].join(" ").toLowerCase().includes(q);
+      });
+      document.getElementById("inv-count").textContent = `Showing ${filtered.length} of ${INVARIANTS.length} registered invariants`;
+      document.getElementById("inv-body").innerHTML = filtered.map(item => `
+        <tr>
+          <td><code>${esc(item.id)}</code></td>
+          <td><span class="sev sev-${esc(item.sev.toLowerCase())}">${esc(item.sev)}</span></td>
+          <td>${esc(item.cwe || "—")}</td>
+          <td>${esc(item.owasp || "—")}</td>
+          <td><code>${esc(item.cls)}</code></td>
+        </tr>`).join("");
+    }
+
+    document.getElementById("inv-search").addEventListener("input", renderInvariants);
+    document.querySelectorAll("[data-sev]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSev = btn.dataset.sev;
+        document.querySelectorAll("[data-sev]").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+        renderInvariants();
+      });
+    });
+    renderInvariants();
+
+    const DIFFS = {
+      bola: {
+        code: `GET /api/accounts/201 HTTP/1.1
+
+Victim (Alice)  -> 200 OK  {"id": 201, "owner": "alice", "tier": "enterprise"}
+Attacker (Bob)  -> 200 OK  {"id": 201, "owner": "alice", "tier": "enterprise"}
+Unauthenticated -> 401 Unauthorized`,
+        verdict: "Verdict: CONFIRMED BOLA / IDOR (ROLETRACE-CROSS-ACTOR-IDOR, CWE-639 / API1:2023)",
+        color: "#f0b6bc"
+      },
+      unauth: {
+        code: `GET /api/accounts/201 HTTP/1.1
+
+Victim (Alice)  -> 200 OK  {"id": 201, "owner": "alice", "email": "alice@example.test"}
+Unauthenticated -> 200 OK  {"id": 201, "owner": "alice", "email": "alice@example.test"}`,
+        verdict: "Verdict: CRITICAL MISSING AUTHENTICATION (ROLETRACE-UNAUTH-RESOURCE-ACCESS, CWE-306 / API2:2023)",
+        color: "#f0b6bc"
+      },
+      soft200: {
+        code: `GET /api/accounts/201 HTTP/1.1
+
+Victim (Alice)  -> 200 OK  {"id": 201, "owner": "alice", "records": [...]}
+Attacker (Bob)  -> 200 OK  {"ok": false, "error": "Access denied"}
+Unauthenticated -> 401 Unauthorized`,
+        verdict: "Verdict: SUPPRESSED (Soft-200 error envelope detected — not flagged as IDOR)",
+        color: "#dfc09b"
+      }
+    };
+
+    function setDiff(key) {
+      const d = DIFFS[key];
+      document.getElementById("diff-code").textContent = d.code;
+      const v = document.getElementById("diff-verdict");
+      v.textContent = d.verdict;
+      v.style.color = d.color;
+    }
+    document.querySelectorAll("[data-diff]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-diff]").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+        setDiff(btn.dataset.diff);
+      });
+    });
+    setDiff("bola");
+
+    const CMDS = {
+      unix: {
+        label: "Linux / macOS (JDK 17 or 21)",
+        code: `git clone https://github.com/pratik-khairnar-sec/RoleTrace.git
+cd RoleTrace
+./gradlew clean test jar
+# Load build/libs/RoleTrace-3.4.0.jar in Burp Suite -> Extensions -> Installed -> Add`
+      },
+      win: {
+        label: "Windows PowerShell (JDK 17 or 21)",
+        code: `git clone https://github.com/pratik-khairnar-sec/RoleTrace.git
+cd RoleTrace
+.\gradlew.bat clean test jar
+# Load build\libs\RoleTrace-3.4.0.jar in Burp Suite -> Extensions -> Installed -> Add`
+      },
+      verify: {
+        label: "Release JAR SHA-256 Verification",
+        code: `sha256sum RoleTrace-3.4.0.jar
+# Expected: compare against the GitHub Release asset digest for v3.4.0
+# PowerShell: Get-FileHash RoleTrace-3.4.0.jar -Algorithm SHA256`
+      },
+      sarif: {
+        label: "Companion SARIF 2.1.0 & HTML Exporter",
+        code: `python3 scripts/verify_roletrace_static.py
+python3 scripts/export_sarif.py exported_findings.json -o report_out
+python3 -m unittest -v tests/test_suite_integrity.py tests/test_wave2_features.py`
+      }
+    };
+
+    let activeCmd = "unix";
+    function setCmd(key) {
+      activeCmd = key;
+      document.getElementById("cmd-label").textContent = CMDS[key].label;
+      document.getElementById("cmd-code").textContent = CMDS[key].code;
+    }
+    document.querySelectorAll("[data-cmd]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-cmd]").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+        setCmd(btn.dataset.cmd);
+      });
+    });
+    setCmd("unix");
+
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      const btn = document.getElementById("copy-btn");
+      try {
+        await navigator.clipboard.writeText(CMDS[activeCmd].code);
+        btn.textContent = "Copied";
+        setTimeout(() => btn.textContent = "Copy commands", 1400);
+      } catch {
+        btn.textContent = "Copy manually";
+      }
+    });
+  </script>
+</body>
+</html>

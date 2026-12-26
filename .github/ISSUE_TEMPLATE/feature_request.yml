@@ -1,0 +1,18 @@
+name: Feature / Invariant Request
+description: Propose a new authentication invariant, secret rule, or Montoya UI enhancement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Security gap or workflow problem
+      placeholder: Describe the auth/authz class or Burp workflow this addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed invariant / rule & false-positive guard
+      placeholder: Include CWE/OWASP mapping and how benign traffic is excluded.
+    validations:
+      required: true

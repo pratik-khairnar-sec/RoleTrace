@@ -1,0 +1,19 @@
+<p><strong>RoleTrace</strong> is an authentication and authorization analysis extension for Burp Suite, built natively on the <strong>PortSwigger Montoya API</strong>. It detects identity flaws, broken object level authorization (BOLA/IDOR), session lifecycle violations, and exposed credentials using deterministic state-machine invariants and active verification probes.</p>
+
+<h3>Core Capabilities</h3>
+<ul>
+  <li><strong>State-Machine Identity Automaton:</strong> Models every actor lifecycle (Anonymous &rarr; Challenged MFA &rarr; Authenticated &rarr; Password Reset &rarr; Terminated) and evaluates <strong>34 formal invariants</strong> (32 per-actor + 2 global) in real time.</li>
+  <li><strong>3-Way Differential IDOR / BOLA Engine:</strong> Replays victim requests with attacker credentials and compares against an unauthenticated control baseline to distinguish public responses from real authorization bypasses.</li>
+  <li><strong>Multi-Tenant Boundary Awareness:</strong> Extracts tenant and workspace identifiers across headers, query parameters, and JWT claims to suppress legitimate intra-tenant access and flag cross-tenant leaks.</li>
+  <li><strong>Soft-200 Error Disambiguation:</strong> Filters application-level error responses returned with HTTP 200 OK across SPAs and GraphQL APIs.</li>
+  <li><strong>Secret &amp; Client-Side Asset Hunter:</strong> Scans JS/JSON responses for 30+ cloud, SaaS, and AI secret signatures, filters placeholder tokens, and supports read-only canary verification.</li>
+  <li><strong>Active Verification Probes:</strong> Includes non-destructive replay probes for JWT <code>alg: none</code> signature bypass, OTP replay, logout session invalidation, and CORS credential reflection.</li>
+  <li><strong>Compound ATO Correlation:</strong> Chains discrete findings into 16 multi-step Account Takeover graphs with copyable Kali cURL reproduction commands and CVSS v3.1 scoring.</li>
+  <li><strong>SARIF 2.1.0 &amp; HTML Exporter:</strong> Companion CLI converts exported JSON findings into redacted SARIF 2.1.0 and self-contained HTML reports.</li>
+</ul>
+
+<h3>Supported Products</h3>
+<p>Compatible with <strong>Burp Suite Professional</strong> and <strong>Burp Suite Community Edition</strong> (Montoya API 2026.7).</p>
+
+<h3>Requirements</h3>
+<p>Java 17 or Java 21.</p>

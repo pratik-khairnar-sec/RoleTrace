@@ -1,0 +1,63 @@
+/* PratikSec Obsidian Pro — Unified Signature Theme (@pratikkhairnarsec) */
+:root {
+  --ps-bg: #06090f;
+  --ps-surface: #0d121d;
+  --ps-elevated: #131b2b;
+  --ps-border: rgba(0, 229, 195, 0.20);
+  --ps-teal: #00e5c3;
+  --ps-violet: #8b5cf6;
+  --ps-amber: #f59e0b;
+  --ps-critical: #ef4444;
+  --ps-success: #10b981;
+  --ps-text: #f1f5f9;
+  --ps-muted: #94a3b8;
+  --bg: #06090f;
+  --bg2: #0d121d;
+  --panel: rgba(13, 18, 29, 0.94);
+  --border: rgba(0, 229, 195, 0.20);
+  --accent: #00e5c3;
+  --primary: #00e5c3;
+  --cyan: #00e5c3;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+}
+html, body {
+  background: radial-gradient(circle at 88% 8%, rgba(0, 229, 195, 0.10), transparent 36%),
+              radial-gradient(circle at 12% 92%, rgba(139, 92, 246, 0.10), transparent 34%),
+              #06090f !important;
+  color: #f1f5f9 !important;
+  font-family: "Inter", "Outfit", "Segoe UI", system-ui, sans-serif !important;
+}
+code, pre, kbd, .mono {
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace !important;
+}
+a { color: #00e5c3; }
+button, .btn {
+  border-radius: 8px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+button:hover, .btn:hover {
+  box-shadow: 0 0 16px rgba(0, 229, 195, 0.28);
+}
+.ps-brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: #0a0f18;
+  border-bottom: 1px solid rgba(0, 229, 195, 0.24);
+  font-size: 12px;
+  color: #94a3b8;
+  letter-spacing: 0.4px;
+}
+.ps-brand-bar strong { color: #00e5c3; font-weight: 700; }
+.ps-brand-pill {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.40);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}

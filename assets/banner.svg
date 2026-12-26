@@ -1,0 +1,53 @@
+<svg width="1000" height="220" viewBox="0 0 1000 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RoleTrace v3.4.0 — Burp Suite Montoya API Extension">
+  <defs>
+    <linearGradient id="ax-bg" x1="0" y1="0" x2="1000" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070405"/>
+      <stop offset="50%" stop-color="#12080b"/>
+      <stop offset="100%" stop-color="#080506"/>
+    </linearGradient>
+    <linearGradient id="ax-bar" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5c1a22"/>
+      <stop offset="32%" stop-color="#d94854"/>
+      <stop offset="68%" stop-color="#e5737d"/>
+      <stop offset="100%" stop-color="#5c1a22"/>
+    </linearGradient>
+    <linearGradient id="ax-title" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#faf6f6"/>
+      <stop offset="55%" stop-color="#f3dfe1"/>
+      <stop offset="100%" stop-color="#e06672"/>
+    </linearGradient>
+    <pattern id="ax-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#361c20" stroke-width="0.6" stroke-opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect x="1" y="1" width="998" height="218" rx="14" fill="url(#ax-bg)" stroke="#2e181c" stroke-width="1.5"/>
+  <rect x="1" y="1" width="998" height="218" rx="14" fill="url(#ax-grid)"/>
+  <path d="M 16 4 L 984 4" stroke="url(#ax-bar)" stroke-width="2.6" stroke-linecap="round"/>
+
+  <g transform="translate(34, 24)">
+    <circle cx="6" cy="7" r="4" fill="#d94854" opacity="0.9"/>
+    <circle cx="20" cy="7" r="4" fill="#73454a" opacity="0.85"/>
+    <circle cx="34" cy="7" r="4" fill="#3f272a" opacity="0.9"/>
+    <text x="50" y="11" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">
+      <tspan fill="#e06672">roletrace</tspan> :: burp-suite-montoya-api-2026.7 :: java-17/21
+    </text>
+    <rect x="752" y="-4" width="180" height="24" rx="12" fill="#0d0708" stroke="#c84b57" stroke-opacity="0.48" stroke-width="1"/>
+    <circle cx="768" cy="8" r="3.5" fill="#e05260"/>
+    <text x="780" y="12" fill="#eba0a7" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.2" font-weight="700">RELEASE v3.4.0 &#x2022; MIT</text>
+  </g>
+
+  <text x="500" y="102" fill="url(#ax-title)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="52" font-weight="900" letter-spacing="8" text-anchor="middle">RoleTrace</text>
+  <text x="500" y="132" fill="#e06672" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14.2" font-weight="700" letter-spacing="1.4" text-anchor="middle">AUTHENTICATION, BOLA/IDOR &amp; SECRET ANALYSIS ENGINE FOR BURP SUITE</text>
+  <text x="500" y="153" fill="#a89699" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" text-anchor="middle">Deterministic finite-state automaton &#x2022; 3-way differential IDOR &#x2022; Zero bundled runtime dependencies</text>
+
+  <g transform="translate(46, 172)">
+    <rect x="0" y="0" width="212" height="30" rx="7" fill="#0d0708" stroke="#c84b57" stroke-opacity="0.45"/>
+    <text x="106" y="19" fill="#f0b6bc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">34 Formal Invariants</text>
+    <rect x="232" y="0" width="212" height="30" rx="7" fill="#0d0708" stroke="#9c7548" stroke-opacity="0.5"/>
+    <text x="338" y="19" fill="#dfc09b" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">30+ Secret / Logic Rules</text>
+    <rect x="464" y="0" width="212" height="30" rx="7" fill="#0d0708" stroke="#b84a54" stroke-opacity="0.5"/>
+    <text x="570" y="19" fill="#eba0a7" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">16 ATO Attack Chains</text>
+    <rect x="696" y="0" width="212" height="30" rx="7" fill="#0d0708" stroke="#6c585c" stroke-opacity="0.6"/>
+    <text x="802" y="19" fill="#d8cdd0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">126 Java Source Files</text>
+  </g>
+</svg>

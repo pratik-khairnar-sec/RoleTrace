@@ -1,0 +1,53 @@
+name: RoleTrace CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Strict compile check (all .py files)
+        run: |
+          python3 - <<'PY'
+          import pathlib, subprocess, sys
+          bad = 0
+          for p in sorted(pathlib.Path(".").rglob("*.py")):
+              if ".git" in p.parts:
+                  continue
+              r = subprocess.run([sys.executable, "-W", "error::SyntaxWarning", "-m", "py_compile", str(p)])
+              if r.returncode != 0:
+                  bad += 1
+          sys.exit(bad)
+          PY
+      - name: Check shell script LF line endings and syntax (all .sh files)
+        run: |
+          python3 - <<'PY'
+          import pathlib, subprocess, sys
+          bad = 0
+          for p in sorted(pathlib.Path(".").rglob("*.sh")):
+              if ".git" in p.parts:
+                  continue
+              if b"\r" in p.read_bytes():
+                  print(f"CRLF detected: {p}", file=sys.stderr)
+                  bad += 1
+              r = subprocess.run(["bash", "-n", str(p)])
+              if r.returncode != 0:
+                  bad += 1
+          sys.exit(bad)
+          PY
+      - name: Run RoleTrace static verifier
+        run: python3 scripts/verify_roletrace_static.py
+      - name: Check SARIF exporter CLI
+        run: python3 scripts/export_sarif.py --help
+      - name: Run pure-extension integrity tests
+        run: python3 -m unittest -v tests/test_suite_integrity.py tests/test_wave2_features.py

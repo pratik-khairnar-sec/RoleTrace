@@ -1,0 +1,13 @@
+Uuid: f497f843a13d42a9b1ab766ff3b28e20
+ExtensionType: 1
+Name: RoleTrace - Role, Auth & BOLA Verification Engine
+RepoName: RoleTrace
+ScreenVersion: 3.4.0
+SerialVersion: 1
+MinPlatformVersion: 0
+ProOnly: False
+Author: Pratik Khairnar
+ShortDescription: Pure white enterprise role, auth, BOLA/IDOR, compliance, SARIF, SLA & secret verification engine for Burp Suite (Montoya API).
+EntryPoint: build/libs/RoleTrace-3.4.0.jar
+BuildCommand: ./gradlew jar
+SupportedProducts: Pro, Community

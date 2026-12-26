@@ -1,0 +1,58 @@
+<svg width="1000" height="214" viewBox="0 0 1000 214" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-Way Differential IDOR and Soft-200 Suppression Flow">
+  <defs>
+    <linearGradient id="di-bg" x1="0" y1="0" x2="1000" y2="214" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#080506"/>
+      <stop offset="100%" stop-color="#140b0d"/>
+    </linearGradient>
+    <marker id="di-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d94854"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="212" rx="12" fill="url(#di-bg)" stroke="#2e181c" stroke-width="1.2"/>
+  <text x="30" y="31" fill="#e06672" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.8">3-WAY DIFFERENTIAL IDOR / BOLA &amp; SOFT-200 DECISION ENGINE</text>
+  <line x1="30" y1="42" x2="970" y2="42" stroke="#2e181c"/>
+
+  <g transform="translate(30, 62)">
+    <rect width="206" height="126" rx="9" fill="#0d0708" stroke="#5c2f36"/>
+    <text x="16" y="26" fill="#d8cdd0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">1. VICTIM BASELINE</text>
+    <text x="16" y="50" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">GET /api/accounts/201</text>
+    <text x="16" y="68" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">Actor: alice (Tenant A)</text>
+    <rect x="16" y="84" width="174" height="26" rx="5" fill="#180b0e" stroke="#6c585c"/>
+    <text x="103" y="101" fill="#f4eeee" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">200 OK · owner: alice</text>
+  </g>
+
+  <line x1="236" y1="125" x2="266" y2="125" stroke="#d94854" stroke-width="1.5" marker-end="url(#di-arr)"/>
+
+  <g transform="translate(272, 62)">
+    <rect width="206" height="126" rx="9" fill="#13090c" stroke="#c84b57" stroke-opacity="0.7"/>
+    <text x="16" y="26" fill="#f0a3aa" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">2. ATTACKER REPLAY</text>
+    <text x="16" y="50" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">GET /api/accounts/201</text>
+    <text x="16" y="68" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">Actor: bob (Tenant B)</text>
+    <rect x="16" y="84" width="174" height="26" rx="5" fill="#1c0b0f" stroke="#d94854" stroke-opacity="0.65"/>
+    <text x="103" y="101" fill="#f0b6bc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">200 OK · vs Soft-200</text>
+  </g>
+
+  <line x1="478" y1="125" x2="508" y2="125" stroke="#d94854" stroke-width="1.5" marker-end="url(#di-arr)"/>
+
+  <g transform="translate(514, 62)">
+    <rect width="206" height="126" rx="9" fill="#0d0708" stroke="#6c585c"/>
+    <text x="16" y="26" fill="#d8cdd0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700">3. UNAUTH CONTROL</text>
+    <text x="16" y="50" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">GET /api/accounts/201</text>
+    <text x="16" y="68" fill="#a08f92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">Cookies / Auth stripped</text>
+    <rect x="16" y="84" width="174" height="26" rx="5" fill="#140c0a" stroke="#9c7548" stroke-opacity="0.6"/>
+    <text x="103" y="101" fill="#dfc09b" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle">401 = Private · 200 = Open</text>
+  </g>
+
+  <line x1="720" y1="125" x2="750" y2="125" stroke="#d94854" stroke-width="1.5" marker-end="url(#di-arr)"/>
+
+  <g transform="translate(756, 62)">
+    <rect width="214" height="58" rx="8" fill="#1b0a0e" stroke="#d94854" stroke-opacity="0.8"/>
+    <text x="14" y="23" fill="#f0b6bc" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="800">CONFIRMED BOLA / IDOR</text>
+    <text x="14" y="42" fill="#a89699" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10">Same body · different actor · private</text>
+  </g>
+  <g transform="translate(756, 130)">
+    <rect width="214" height="58" rx="8" fill="#0d0a0b" stroke="#5b4f52"/>
+    <text x="14" y="23" fill="#d8cdd0" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="800">SUPPRESSED (NO NOISE)</text>
+    <text x="14" y="42" fill="#a89699" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="10">Soft-200 error or public unauth 200</text>
+  </g>
+</svg>

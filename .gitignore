@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+.env
+.env.*
+!.env.example
+dist/
+build/
+*.spec
+node_modules/
+reports/
+runs/
+*.sqlite3
+*.db
+docs/academic/*.pdf
+docs/academic/*.pptx

@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a crash, false positive, false negative, or build failure in RoleTrace.
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: RoleTrace & Burp Suite versions
+      placeholder: "RoleTrace v3.3.0 / Burp Suite Pro 2026.x / Java 21"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the issue and any relevant invariant ID (e.g., ROLETRACE-CROSS-ACTOR-IDOR).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction (sanitized)
+      description: Never paste real cookies, JWTs, API keys, or private client traffic.
+    validations:
+      required: true

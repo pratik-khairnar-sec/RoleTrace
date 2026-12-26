@@ -1,0 +1,20 @@
+{
+  "name": "RoleTrace Security & Lab Environment",
+  "image": "mcr.microsoft.com/devcontainers/universal:2-linux",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "17"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    }
+  },
+  "forwardPorts": [4001],
+  "portsAttributes": {
+    "4001": {
+      "label": "NimbusBank Lab Target",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "cd lab && npm install"
+}
