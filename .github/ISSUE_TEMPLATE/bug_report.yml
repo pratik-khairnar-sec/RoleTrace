@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: RoleTrace & Burp Suite versions
-      placeholder: "RoleTrace v3.3.0 / Burp Suite Pro 2026.x / Java 21"
+      placeholder: "RoleTrace v3.4.1 / Burp Suite Pro 2026.x / Java 21"
     validations:
       required: true
   - type: textarea

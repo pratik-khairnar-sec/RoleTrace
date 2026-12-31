@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert RoleTrace JSON findings to SARIF 2.1.0 + HTML — RoleTrace v3.3.0 (Pratik Sanjay Khairnar (@pratikkhairnarsec))."""
+"""Convert RoleTrace JSON findings to SARIF 2.1.0 + HTML — RoleTrace v3.4.1 (Pratik Sanjay Khairnar (@pratikkhairnarsec))."""
 import argparse
 import json
 import sys
